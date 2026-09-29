@@ -27,11 +27,11 @@ export default function ListaEventos({ eventos, periodo, onPeriodo, carregando, 
       )}
 
       {/* Botões de período */}
-      <div className="periodos">
+      <div className="pilulas">
         {PERIODOS.map((p) => (
           <button
             key={p.id}
-            className={`periodos__botao ${periodo === p.id ? 'periodos__botao--ativo' : ''}`}
+            className={`pilulas__botao ${periodo === p.id ? 'pilulas__botao--ativo' : ''}`}
             onClick={() => onPeriodo(p.id)}
           >
             {p.nome}

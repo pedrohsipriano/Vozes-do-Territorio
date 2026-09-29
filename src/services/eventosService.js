@@ -21,6 +21,7 @@ function doBanco(linha) {
     horaInicio: linha.hora_inicio.slice(0, 5),
     horaFim: linha.hora_fim ? linha.hora_fim.slice(0, 5) : '',
     localNome: linha.local_nome,
+    endereco: linha.endereco ?? '',
     categoria: linha.categoria,
     posicao: [linha.lat, linha.lng],
   }
@@ -36,6 +37,7 @@ function paraBanco(evento) {
     hora_inicio: evento.horaInicio,
     hora_fim: evento.horaFim || null,
     local_nome: evento.localNome,
+    endereco: evento.endereco || null,
     categoria: evento.categoria,
     lat: evento.posicao[0],
     lng: evento.posicao[1],

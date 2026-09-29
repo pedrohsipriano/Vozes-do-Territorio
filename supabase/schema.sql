@@ -13,6 +13,7 @@ create table if not exists public.eventos (
   hora_inicio  time not null,
   hora_fim     time,
   local_nome   text not null,
+  endereco     text check (char_length(endereco) <= 200),
   categoria    text not null,
   -- Coordenadas restritas à região do DF
   lat          double precision not null check (lat between -16.1 and -15.4),
@@ -21,6 +22,9 @@ create table if not exists public.eventos (
   gratuito     boolean not null default true check (gratuito),
   criado_em    timestamptz not null default now()
 );
+
+-- Atualização: quem já tinha criado a tabela antes do campo "endereco" ganha a coluna aqui
+alter table public.eventos add column if not exists endereco text check (char_length(endereco) <= 200);
 
 -- Segurança (RLS): qualquer pessoa pode LER e CADASTRAR,
 -- mas ninguém pode editar ou apagar pelo site (só pelo painel do Supabase)

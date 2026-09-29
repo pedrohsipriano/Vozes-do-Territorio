@@ -22,13 +22,16 @@ O objetivo é construir, de forma colaborativa, um retrato vivo da diversidade c
 - Lista de eventos gratuitos filtrada por período: **Hoje**, **7 dias** ou **Todos** os próximos.
 - Selo **● Ao vivo** para eventos acontecendo agora (atualiza sozinho a cada minuto).
 - Eventos aparecem no mapa com o ícone 🎉 ao lado do local; ao clicar, mostra data, horário, organização e descrição.
-- Qualquer pessoa pode **divulgar um evento** escolhendo um local do mapa (é obrigatório confirmar que é gratuito e aberto ao público).
+- Qualquer pessoa pode **divulgar um evento** (é obrigatório confirmar que é gratuito e aberto ao público). O local pode ser informado de duas formas:
+  - **Digitar endereço**: busca o endereço no DF pelo [Nominatim/OpenStreetMap](https://nominatim.org) (gratuito, sem chave) e marca no mapa; se a busca não achar ou errar, basta clicar no ponto exato do mapa.
+  - **Escolher da lista**: usa um dos locais já cadastrados no mapa.
 - Com o Supabase configurado, os eventos são compartilhados entre todos e aparecem **em tempo real** para quem está com o site aberto. Sem ele, o site funciona em **modo de teste** (eventos salvos só no navegador).
 
 ### 📍 Locais
 
-- Mapa do DF com locais culturais marcados por cor de categoria (Hip Hop/Batalhas de Rima, Espaços Comunitários/Saberes Populares, CEUs das Artes/Praças dos Direitos, Esporte/Espaço Público, Centros Olímpicos e Paralímpicos, Educação e Extensão Cidadã, Centro Cultural, Teatro, Museu, Música, Artesanato/Feira, Outro).
-- 41 locais pré-cadastrados em diversas regiões (Ceilândia, Sol Nascente/Pôr do Sol, Taguatinga, Samambaia, Riacho Fundo I, Brazlândia, Recanto das Emas, Planaltina, Itapoã, São Sebastião, SCIA/Estrutural, Guará, Núcleo Bandeirante, Plano Piloto), com endereço e descrição. As coordenadas são aproximadas e podem ser ajustadas em `src/data/locais.js`.
+- Mapa do DF com locais culturais marcados por cor de categoria (Hip Hop/Batalhas de Rima, Espaços Comunitários/Saberes Populares, CEUs das Artes/Praças dos Direitos, Esporte/Espaço Público, Educação e Extensão Cidadã (Escolas Parque e Centros Olímpicos e Paralímpicos), Natureza e Meio Ambiente, Centro Cultural, Teatro, Museu, Música, Artesanato/Feira, Outro).
+- 100 locais pré-cadastrados em diversas regiões (Ceilândia, Sol Nascente/Pôr do Sol, Taguatinga, Vicente Pires, Samambaia, Riacho Fundo I, Brazlândia, Recanto das Emas, Planaltina, Sobradinho, Paranoá, Itapoã, Varjão, São Sebastião, Jardins Mangueiral, Jardim Botânico, Park Way, SCIA/Estrutural, Guará, Candangolândia, Núcleo Bandeirante, Gama, Santa Maria, Plano Piloto), com endereço e descrição.
+- Coordenadas conferidas no OpenStreetMap; os locais que não puderam ser confirmados exibem o aviso "⚠️ Localização aproximada" e podem ser ajustados em `src/data/locais.js`.
 - Cadastro de novo local ao clicar no mapa, na aba "Locais" (nome, categoria, região administrativa, endereço e descrição). Os locais cadastrados ficam salvos no navegador (`localStorage`).
 - Remoção de locais.
 
@@ -43,6 +46,7 @@ O objetivo é construir, de forma colaborativa, um retrato vivo da diversidade c
 - [React 19](https://react.dev) + [Vite](https://vite.dev)
 - [Leaflet](https://leafletjs.com) + [react-leaflet](https://react-leaflet.js.org) — mapa interativo
 - [OpenStreetMap](https://www.openstreetmap.org) — camada de mapa gratuita (não precisa de chave de API)
+- [Nominatim](https://nominatim.org) — busca de endereços do OpenStreetMap (gratuita, sem chave; limite de 1 busca por segundo)
 - [Supabase](https://supabase.com) — banco de dados PostgreSQL gratuito na nuvem + tempo real (agenda de eventos)
 - ESLint — padronização do código
 
@@ -79,7 +83,7 @@ npm install
 Sem este passo o site funciona normalmente, mas em **modo de teste**: os eventos ficam salvos só no seu navegador.
 
 1. Crie uma conta gratuita em [supabase.com](https://supabase.com) e clique em **New project**.
-2. No projeto, abra **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**. Isso cria a tabela de eventos, as regras de segurança e o tempo real.
+2. No projeto, abra **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**. Isso cria a tabela de eventos, as regras de segurança e o tempo real. (Se o `schema.sql` for atualizado no futuro, é só rodar de novo: ele não apaga dados.)
 3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
 4. Na pasta do projeto, copie o arquivo `.env.example` para `.env.local` e cole os valores:
 
@@ -131,6 +135,7 @@ src/
 │   └── useEventos.js              # Agenda: carga, tempo real e cadastro de eventos
 ├── services/
 │   ├── supabase.js                # Conexão com o Supabase (se configurado)
+│   ├── geocodificacao.js          # Busca de endereços no DF (Nominatim/OpenStreetMap)
 │   └── eventosService.js          # Leitura/gravação de eventos (Supabase ou localStorage)
 ├── utils/datas.js                 # Datas, "ao vivo" e filtros de período
 ├── App.jsx / App.css              # Layout da página, abas e filtros

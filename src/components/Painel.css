@@ -169,14 +169,15 @@
   cursor: wait;
 }
 
-/* ===== Filtro de período da agenda ===== */
-.periodos {
+/* ===== Botões "pílula" (período da agenda, modo do local do evento) ===== */
+.pilulas {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 8px;
 }
 
-.periodos__botao {
+.pilulas__botao {
   padding: 4px 12px;
   font: inherit;
   font-size: 0.85rem;
@@ -187,10 +188,40 @@
   cursor: pointer;
 }
 
-.periodos__botao--ativo {
+.pilulas__botao--ativo {
   border-color: var(--cor-primaria);
   background: var(--cor-primaria);
   color: #fff;
+}
+
+/* ===== Resultados da busca de endereço ===== */
+.resultados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.resultados li + li {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.resultados__item {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  border: none;
+  background: none;
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.resultados__item:hover {
+  background: var(--cor-fundo-suave);
+  color: var(--cor-primaria);
 }
 
 /* ===== Itens da agenda ===== */

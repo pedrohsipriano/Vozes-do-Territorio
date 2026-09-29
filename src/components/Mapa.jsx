@@ -77,6 +77,8 @@ export default function Mapa({ locais, eventos, novaPosicao, onCliqueMapa, focoP
             <em>{nomeCategoria(local.categoria)} · {local.regiao}</em>
             {/* Endereço é opcional (locais antigos podem não ter) */}
             {local.endereco && <p className="mapa__popup-endereco">📍 {local.endereco}</p>}
+            {/* Locais que não puderam ser confirmados no OpenStreetMap */}
+            {local.aproximado && <p className="mapa__popup-aviso">⚠️ Localização aproximada</p>}
             {local.descricao && <p className="mapa__popup-desc">{local.descricao}</p>}
           </Popup>
         </Marker>
@@ -99,7 +101,11 @@ export default function Mapa({ locais, eventos, novaPosicao, onCliqueMapa, focoP
               <em>
                 {formatarData(evento.data)} · {formatarHorario(evento)} · Gratuito
               </em>
-              <p className="mapa__popup-endereco">📍 {evento.localNome}</p>
+              <p className="mapa__popup-endereco">
+                📍 {evento.localNome}
+                {/* Mostra o endereço só quando ele traz informação a mais que o nome */}
+                {evento.endereco && evento.endereco !== evento.localNome && ` · ${evento.endereco}`}
+              </p>
               {evento.organizador && <p className="mapa__popup-desc">Organização: {evento.organizador}</p>}
               {evento.descricao && <p className="mapa__popup-desc">{evento.descricao}</p>}
             </Popup>

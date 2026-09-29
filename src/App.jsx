@@ -24,6 +24,8 @@ export default function App() {
   // Aba ativa do painel e se o formulário de evento está aberto
   const [aba, setAba] = useState('eventos')
   const [criandoEvento, setCriandoEvento] = useState(false)
+  // Como o local do evento é informado: "endereco" (busca/clique no mapa) ou "lista"
+  const [modoLocalEvento, setModoLocalEvento] = useState('endereco')
 
   // Filtros: categoria (vale para mapa, locais e eventos) e período da agenda
   const [categoria, setCategoria] = useState('todas')
@@ -48,11 +50,23 @@ export default function App() {
     setNovaPosicao(null)
   }
 
+  // Abre/fecha o formulário de evento limpando o ponto temporário
+  const abrirFormEvento = (aberto) => {
+    setCriandoEvento(aberto)
+    setNovaPosicao(null)
+  }
+
   // Salva o evento, fecha o formulário e mostra no mapa
   const salvarEvento = async (evento) => {
     await adicionarEvento(evento)
-    setCriandoEvento(false)
+    abrirFormEvento(false)
     focar(evento.posicao)
+  }
+
+  // Ponto do evento definido pela busca de endereço: marca e leva o mapa até ele
+  const marcarPontoEvento = (posicao) => {
+    setNovaPosicao(posicao)
+    if (posicao) focar(posicao)
   }
 
   // Troca de aba limpando o ponto temporário
@@ -60,6 +74,11 @@ export default function App() {
     setAba(id)
     setNovaPosicao(null)
   }
+
+  // Clicar no mapa marca um ponto: na aba "Locais" (novo local)
+  // ou ao divulgar evento por endereço (ajuste do ponto exato)
+  const cliqueMapaAtivo =
+    aba === 'locais' || (aba === 'eventos' && criandoEvento && modoLocalEvento === 'endereco')
 
   return (
     <div className="app">
@@ -86,7 +105,15 @@ export default function App() {
 
           {aba === 'eventos' &&
             (criandoEvento ? (
-              <FormEvento locais={locais} onSalvar={salvarEvento} onCancelar={() => setCriandoEvento(false)} />
+              <FormEvento
+                locais={locais}
+                modo={modoLocalEvento}
+                onModo={setModoLocalEvento}
+                posicaoMapa={novaPosicao}
+                onPosicao={marcarPontoEvento}
+                onSalvar={salvarEvento}
+                onCancelar={() => abrirFormEvento(false)}
+              />
             ) : (
               <ListaEventos
                 eventos={eventosVisiveis}
@@ -95,7 +122,7 @@ export default function App() {
                 carregando={carregando}
                 erro={erro}
                 onSelecionar={focar}
-                onNovo={() => setCriandoEvento(true)}
+                onNovo={() => abrirFormEvento(true)}
               />
             ))}
 
@@ -112,8 +139,7 @@ export default function App() {
             locais={locaisVisiveis}
             eventos={eventosVisiveis}
             novaPosicao={novaPosicao}
-            // Clicar no mapa para cadastrar local só vale na aba "Locais"
-            onCliqueMapa={aba === 'locais' ? setNovaPosicao : null}
+            onCliqueMapa={cliqueMapaAtivo ? setNovaPosicao : null}
             focoPosicao={focoPosicao}
           />
         </div>

@@ -18,8 +18,8 @@
 .marcador--saberes-populares { background: var(--cor-saberes-populares); }
 .marcador--esporte { background: var(--cor-esporte); }
 .marcador--ceu-direitos { background: var(--cor-ceu-direitos); }
-.marcador--centro-olimpico { background: var(--cor-centro-olimpico); }
 .marcador--educacao { background: var(--cor-educacao); }
+.marcador--natureza { background: var(--cor-natureza); }
 .marcador--teatro { background: var(--cor-teatro); }
 .marcador--museu { background: var(--cor-museu); }
 .marcador--centro-cultural { background: var(--cor-centro-cultural); }
@@ -66,4 +66,11 @@
 
 .mapa__popup-endereco {
   color: var(--cor-texto-suave);
+}
+
+/* Aviso de localização não confirmada */
+.mapa__popup-aviso {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: #7a5200;
 }
