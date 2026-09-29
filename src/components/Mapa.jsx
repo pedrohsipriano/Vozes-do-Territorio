@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 're
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { CENTRO_DF, ZOOM_INICIAL, CATEGORIAS } from '../data/locais'
+import { estaAoVivo, formatarData, formatarHorario } from '../utils/datas'
 import './Mapa.css'
 
 // Cria um ícone em HTML/CSS com a cor da categoria (classe "marcador--<categoria>")
@@ -22,13 +23,26 @@ const iconeNovo = L.divIcon({
   iconAnchor: [11, 11],
 })
 
+// Ícone de evento: fica "pendurado" acima e à direita do marcador do local,
+// para não esconder o local. Eventos acontecendo agora ganham animação.
+function criarIconeEvento(aoVivo) {
+  return L.divIcon({
+    className: `marcador-evento ${aoVivo ? 'marcador-evento--ao-vivo' : ''}`,
+    html: '🎉',
+    iconSize: [26, 26],
+    iconAnchor: [-2, 30],
+    popupAnchor: [13, -30],
+  })
+}
+
 // Retorna o nome legível de uma categoria
 const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id
 
 // Captura cliques no mapa e devolve a coordenada para o componente pai
+// (sem "onClique", os cliques são ignorados)
 function CapturaClique({ onClique }) {
   useMapEvents({
-    click: (e) => onClique([e.latlng.lat, e.latlng.lng]),
+    click: (e) => onClique?.([e.latlng.lat, e.latlng.lng]),
   })
   return null
 }
@@ -42,7 +56,7 @@ function VoarPara({ posicao }) {
   return null
 }
 
-export default function Mapa({ locais, novaPosicao, onCliqueMapa, focoPosicao }) {
+export default function Mapa({ locais, eventos, novaPosicao, onCliqueMapa, focoPosicao }) {
   return (
     <MapContainer center={CENTRO_DF} zoom={ZOOM_INICIAL} className="mapa">
       {/* Camada de mapa gratuita do OpenStreetMap */}
@@ -61,10 +75,37 @@ export default function Mapa({ locais, novaPosicao, onCliqueMapa, focoPosicao })
             <strong>{local.nome}</strong>
             <br />
             <em>{nomeCategoria(local.categoria)} · {local.regiao}</em>
+            {/* Endereço é opcional (locais antigos podem não ter) */}
+            {local.endereco && <p className="mapa__popup-endereco">📍 {local.endereco}</p>}
             {local.descricao && <p className="mapa__popup-desc">{local.descricao}</p>}
           </Popup>
         </Marker>
       ))}
+
+      {/* Marcadores dos eventos do período escolhido na agenda */}
+      {eventos.map((evento) => {
+        const aoVivo = estaAoVivo(evento)
+        return (
+          <Marker
+            key={`evento-${evento.id}`}
+            position={evento.posicao}
+            icon={criarIconeEvento(aoVivo)}
+            zIndexOffset={1000}
+          >
+            <Popup>
+              {aoVivo && <span className="selo-ao-vivo">● Ao vivo</span>}
+              <strong>{evento.titulo}</strong>
+              <br />
+              <em>
+                {formatarData(evento.data)} · {formatarHorario(evento)} · Gratuito
+              </em>
+              <p className="mapa__popup-endereco">📍 {evento.localNome}</p>
+              {evento.organizador && <p className="mapa__popup-desc">Organização: {evento.organizador}</p>}
+              {evento.descricao && <p className="mapa__popup-desc">{evento.descricao}</p>}
+            </Popup>
+          </Marker>
+        )
+      })}
 
       {/* Marcador temporário do ponto clicado */}
       {novaPosicao && <Marker position={novaPosicao} icon={iconeNovo} />}

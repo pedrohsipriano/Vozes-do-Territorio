@@ -1,27 +1,13 @@
-import { useState } from 'react'
-import { CATEGORIAS } from '../data/locais'
 import './Painel.css'
 
-// Lista de locais com filtro por categoria
+// Lista de locais (já filtrados pela categoria escolhida no App)
 export default function ListaLocais({ locais, onSelecionar, onRemover }) {
-  const [filtro, setFiltro] = useState('todas')
-
-  // Aplica o filtro de categoria selecionado
-  const visiveis = filtro === 'todas' ? locais : locais.filter((l) => l.categoria === filtro)
-
   return (
     <section>
-      <h2 className="painel__titulo">Locais ({visiveis.length})</h2>
-
-      <select className="lista__filtro" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
-        <option value="todas">Todas as categorias</option>
-        {CATEGORIAS.map((c) => (
-          <option key={c.id} value={c.id}>{c.nome}</option>
-        ))}
-      </select>
+      <h2 className="painel__titulo">Locais ({locais.length})</h2>
 
       <ul className="lista">
-        {visiveis.map((local) => (
+        {locais.map((local) => (
           <li key={local.id} className="lista__item">
             {/* Bolinha com a cor da categoria (reaproveita as classes do marcador) */}
             <span className={`lista__cor marcador--${local.categoria}`} />

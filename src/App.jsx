@@ -2,21 +2,62 @@ import { useState } from 'react'
 import Mapa from './components/Mapa'
 import FormLocal from './components/FormLocal'
 import ListaLocais from './components/ListaLocais'
+import FiltroCategoria from './components/FiltroCategoria'
+import ListaEventos from './components/ListaEventos'
+import FormEvento from './components/FormEvento'
 import { useLocais } from './hooks/useLocais'
+import { useEventos } from './hooks/useEventos'
+import { filtrarPorPeriodo } from './utils/datas'
 import './App.css'
 
-// Página principal: cabeçalho + painel lateral + mapa
+// Abas do painel lateral
+const ABAS = [
+  { id: 'eventos', nome: '🎉 O que fazer?' },
+  { id: 'locais', nome: '📍 Locais' },
+]
+
+// Página principal: cabeçalho + painel lateral (abas) + mapa
 export default function App() {
   const { locais, adicionarLocal, removerLocal } = useLocais()
+  const { eventos, carregando, erro, adicionarEvento } = useEventos()
+
+  // Aba ativa do painel e se o formulário de evento está aberto
+  const [aba, setAba] = useState('eventos')
+  const [criandoEvento, setCriandoEvento] = useState(false)
+
+  // Filtros: categoria (vale para mapa, locais e eventos) e período da agenda
+  const [categoria, setCategoria] = useState('todas')
+  const [periodo, setPeriodo] = useState('hoje')
 
   // Ponto clicado no mapa (ainda não salvo)
   const [novaPosicao, setNovaPosicao] = useState(null)
   // Posição para onde o mapa deve "voar" ao clicar na lista
   const [focoPosicao, setFocoPosicao] = useState(null)
 
+  // Aplica o filtro de categoria em locais e eventos, e o de período nos eventos
+  const daCategoria = (item) => categoria === 'todas' || item.categoria === categoria
+  const locaisVisiveis = locais.filter(daCategoria)
+  const eventosVisiveis = filtrarPorPeriodo(eventos, periodo).filter(daCategoria)
+
+  // Cria uma cópia da posição para o mapa voar mesmo clicando duas vezes no mesmo item
+  const focar = (posicao) => setFocoPosicao([...posicao])
+
   // Salva o local e limpa o ponto temporário
-  const salvar = (local) => {
+  const salvarLocal = (local) => {
     adicionarLocal(local)
+    setNovaPosicao(null)
+  }
+
+  // Salva o evento, fecha o formulário e mostra no mapa
+  const salvarEvento = async (evento) => {
+    await adicionarEvento(evento)
+    setCriandoEvento(false)
+    focar(evento.posicao)
+  }
+
+  // Troca de aba limpando o ponto temporário
+  const trocarAba = (id) => {
+    setAba(id)
     setNovaPosicao(null)
   }
 
@@ -24,20 +65,55 @@ export default function App() {
     <div className="app">
       <header className="cabecalho">
         <h1>Vozes do Território</h1>
-        <p>Mapeamento colaborativo dos espaços culturais do Distrito Federal</p>
+        <p>Cultura viva, gratuita e perto de você no Distrito Federal</p>
       </header>
 
       <main className="conteudo">
         <aside className="painel">
-          <FormLocal posicao={novaPosicao} onSalvar={salvar} onCancelar={() => setNovaPosicao(null)} />
-          <ListaLocais locais={locais} onSelecionar={setFocoPosicao} onRemover={removerLocal} />
+          <nav className="abas">
+            {ABAS.map((a) => (
+              <button
+                key={a.id}
+                className={`abas__botao ${aba === a.id ? 'abas__botao--ativo' : ''}`}
+                onClick={() => trocarAba(a.id)}
+              >
+                {a.nome}
+              </button>
+            ))}
+          </nav>
+
+          <FiltroCategoria valor={categoria} onChange={setCategoria} />
+
+          {aba === 'eventos' &&
+            (criandoEvento ? (
+              <FormEvento locais={locais} onSalvar={salvarEvento} onCancelar={() => setCriandoEvento(false)} />
+            ) : (
+              <ListaEventos
+                eventos={eventosVisiveis}
+                periodo={periodo}
+                onPeriodo={setPeriodo}
+                carregando={carregando}
+                erro={erro}
+                onSelecionar={focar}
+                onNovo={() => setCriandoEvento(true)}
+              />
+            ))}
+
+          {aba === 'locais' && (
+            <>
+              <FormLocal posicao={novaPosicao} onSalvar={salvarLocal} onCancelar={() => setNovaPosicao(null)} />
+              <ListaLocais locais={locaisVisiveis} onSelecionar={focar} onRemover={removerLocal} />
+            </>
+          )}
         </aside>
 
         <div className="conteudo__mapa">
           <Mapa
-            locais={locais}
+            locais={locaisVisiveis}
+            eventos={eventosVisiveis}
             novaPosicao={novaPosicao}
-            onCliqueMapa={setNovaPosicao}
+            // Clicar no mapa para cadastrar local só vale na aba "Locais"
+            onCliqueMapa={aba === 'locais' ? setNovaPosicao : null}
             focoPosicao={focoPosicao}
           />
         </div>

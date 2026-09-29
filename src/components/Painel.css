@@ -117,3 +117,139 @@
 .lista__remover:hover {
   color: var(--cor-teatro);
 }
+
+/* ===== Abas do painel ===== */
+.abas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--cor-fundo-suave);
+  border-radius: var(--raio);
+}
+
+.abas__botao {
+  flex: 1;
+  padding: 8px;
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.abas__botao--ativo {
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Título + botão lado a lado */
+.painel__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.painel__cabecalho .painel__titulo {
+  margin: 0;
+}
+
+.botao--pequeno {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ===== Filtro de período da agenda ===== */
+.periodos {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.periodos__botao {
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.periodos__botao--ativo {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+/* ===== Itens da agenda ===== */
+.evento__quando {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cor-primaria);
+}
+
+/* Selo vermelho de "Ao vivo" (usado na lista e no popup do mapa) */
+.selo-ao-vivo {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--cor-teatro);
+  color: #fff;
+}
+
+/* ===== Avisos ===== */
+.aviso {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  border-radius: var(--raio);
+  background: #fff6e0;
+  color: #7a5200;
+}
+
+.aviso--erro {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
+
+/* ===== Campos extras do formulário ===== */
+.form__rotulo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.form__linha {
+  display: flex;
+  gap: 8px;
+}
+
+.form__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.form .form__check input {
+  width: auto;
+  margin-top: 4px;
+}

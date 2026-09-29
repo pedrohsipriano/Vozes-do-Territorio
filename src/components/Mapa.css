@@ -14,6 +14,12 @@
 }
 
 /* Cores por categoria */
+.marcador--hip-hop { background: var(--cor-hip-hop); }
+.marcador--saberes-populares { background: var(--cor-saberes-populares); }
+.marcador--esporte { background: var(--cor-esporte); }
+.marcador--ceu-direitos { background: var(--cor-ceu-direitos); }
+.marcador--centro-olimpico { background: var(--cor-centro-olimpico); }
+.marcador--educacao { background: var(--cor-educacao); }
 .marcador--teatro { background: var(--cor-teatro); }
 .marcador--museu { background: var(--cor-museu); }
 .marcador--centro-cultural { background: var(--cor-centro-cultural); }
@@ -27,12 +33,37 @@
   animation: pulsar 1s infinite alternate;
 }
 
+/* Anima só a sombra: o Leaflet usa "transform" para posicionar o marcador,
+   então animar "transform" faria o marcador sair do lugar */
 @keyframes pulsar {
-  from { transform: scale(1); }
-  to { transform: scale(1.3); }
+  from { box-shadow: 0 0 0 0 rgba(214, 69, 69, 0.6); }
+  to { box-shadow: 0 0 0 8px rgba(214, 69, 69, 0); }
 }
 
-/* Descrição dentro do popup */
+/* Marcador de evento (emoji em um balão branco) */
+.marcador-evento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  border: 2px solid var(--cor-primaria);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Evento acontecendo agora: borda vermelha pulsando */
+.marcador-evento--ao-vivo {
+  border-color: var(--cor-teatro);
+  animation: pulsar 1s infinite alternate;
+}
+
+/* Endereço e descrição dentro do popup */
+.mapa__popup-endereco,
 .mapa__popup-desc {
   margin: 6px 0 0;
+}
+
+.mapa__popup-endereco {
+  color: var(--cor-texto-suave);
 }

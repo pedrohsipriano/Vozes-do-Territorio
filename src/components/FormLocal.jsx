@@ -3,7 +3,7 @@ import { CATEGORIAS } from '../data/locais'
 import './Painel.css'
 
 // Estado inicial do formulário
-const VAZIO = { nome: '', categoria: CATEGORIAS[0].id, regiao: '', descricao: '' }
+const VAZIO = { nome: '', categoria: CATEGORIAS[0].id, regiao: '', endereco: '', descricao: '' }
 
 // Formulário para cadastrar um novo local a partir do ponto clicado no mapa
 export default function FormLocal({ posicao, onSalvar, onCancelar }) {
@@ -41,6 +41,8 @@ export default function FormLocal({ posicao, onSalvar, onCancelar }) {
       </select>
 
       <input name="regiao" placeholder="Região administrativa (ex.: Ceilândia)" value={dados.regiao} onChange={alterar} />
+
+      <input name="endereco" placeholder="Endereço (ex.: QNN 32, Área Especial G)" value={dados.endereco} onChange={alterar} />
 
       <textarea name="descricao" placeholder="Descrição" rows={3} value={dados.descricao} onChange={alterar} />
 
