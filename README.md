@@ -30,7 +30,7 @@ O objetivo é construir, de forma colaborativa, um retrato vivo da diversidade c
 ### 📍 Locais
 
 - Mapa do DF com locais culturais marcados por cor de categoria (Hip Hop/Batalhas de Rima, Espaços Comunitários/Saberes Populares, CEUs das Artes/Praças dos Direitos, Esporte/Espaço Público, Educação e Extensão Cidadã (Escolas Parque e Centros Olímpicos e Paralímpicos), Natureza e Meio Ambiente, Centro Cultural, Teatro, Museu, Música, Artesanato/Feira, Outro).
-- 100 locais pré-cadastrados em diversas regiões (Ceilândia, Sol Nascente/Pôr do Sol, Taguatinga, Vicente Pires, Samambaia, Riacho Fundo I, Brazlândia, Recanto das Emas, Planaltina, Sobradinho, Paranoá, Itapoã, Varjão, São Sebastião, Jardins Mangueiral, Jardim Botânico, Park Way, SCIA/Estrutural, Guará, Candangolândia, Núcleo Bandeirante, Gama, Santa Maria, Plano Piloto), com endereço e descrição.
+- 106 locais pré-cadastrados em diversas regiões (Ceilândia, Sol Nascente/Pôr do Sol, Taguatinga, Águas Claras, Arniqueira, Vicente Pires, Samambaia, Riacho Fundo I, Brazlândia, Recanto das Emas, Planaltina, Sobradinho, Paranoá, Itapoã, Varjão, São Sebastião, Jardins Mangueiral, Jardim Botânico, Park Way, SCIA/Estrutural, Guará, Candangolândia, Núcleo Bandeirante, Gama, Santa Maria, Plano Piloto), com endereço e descrição.
 - Coordenadas conferidas no OpenStreetMap; os locais que não puderam ser confirmados exibem o aviso "⚠️ Localização aproximada" e podem ser ajustados em `src/data/locais.js`.
 - Cadastro de novo local ao clicar no mapa, na aba "Locais" (nome, categoria, região administrativa, endereço e descrição). Os locais cadastrados ficam salvos no navegador (`localStorage`).
 - Remoção de locais.

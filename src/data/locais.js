@@ -1056,6 +1056,81 @@ export const LOCAIS_INICIAIS = [
     posicao: [-15.8126, -48.0728],
   },
 
+  // ===== 🏙️ Águas Claras (A Ocupação do Espaço Gentrificado) =====
+  {
+    id: 101,
+    nome: 'Batalha da Estação (Águas Claras)',
+    categoria: 'hip-hop',
+    regiao: 'Águas Claras',
+    endereco: 'Praça da Estação Águas Claras do Metrô',
+    descricao:
+      'A juventude aproveita o amplo calçadão e o alto fluxo de trabalhadores para batalhas de rima e rodas de breaking no centro comercial da RA.',
+    posicao: [-15.84, -48.0283],
+  },
+
+  // ===== 🏘️ Vicente Pires (Resistência na Adaptação do Espaço Urbano) =====
+  // Pela origem no parcelamento irregular do solo, a RA tem carência crônica de praças formais
+  {
+    id: 102,
+    nome: 'Complexo Comunitário da Rua 4',
+    categoria: 'esporte',
+    regiao: 'Vicente Pires',
+    endereco: 'Área ao longo da Rua 4, Vicente Pires',
+    descricao:
+      'Na ausência de parques estruturados, espaços residuais e quadras poliesportivas ao longo da via funcionam como polos de encontro esportivo e convivência da juventude.',
+    // Marcado na Rua 4 (o OpenStreetMap só tem o traçado da rua)
+    posicao: [-15.8158, -48.0237],
+    aproximado: true,
+  },
+  {
+    id: 103,
+    nome: 'Batalha da VP (Vicente Pires)',
+    categoria: 'hip-hop',
+    regiao: 'Vicente Pires',
+    endereco: 'Itinerante: calçadas próximas à Feira do Produtor e trechos da Rua 8',
+    descricao:
+      'Movimento quase itinerante que improvisa estruturas de som nas ruas para manter o freestyle ativo no território, prova da resiliência da juventude local.',
+    // Batalha itinerante: marcada junto à Feira do Produtor
+    posicao: [-15.8137, -48.0159],
+    aproximado: true,
+  },
+
+  // ===== ✊🏾 Arniqueira e Areal (O Reduto Periférico) =====
+  {
+    id: 104,
+    nome: 'Praça da QS 11 (Areal)',
+    categoria: 'esporte',
+    regiao: 'Arniqueira',
+    endereco: 'QS 11, Areal',
+    descricao:
+      'Centro nervoso da juventude da região: torneios de basquete de rua (streetball), encontros de grafiteiros e socialização de bairro.',
+    // Marcada na via QS 11 (a praça não consta no OpenStreetMap)
+    posicao: [-15.8679, -48.021],
+    aproximado: true,
+  },
+  {
+    id: 105,
+    nome: 'Batalha do Areal (BDA)',
+    categoria: 'hip-hop',
+    regiao: 'Arniqueira',
+    endereco: 'Praças da QS 07 / QS 11, Areal',
+    descricao:
+      'Um dos movimentos hip hop mais firmes da região: espaço de letramento e afirmação de identidade da juventude trabalhadora, em contraste com os condomínios ao redor.',
+    // Acontece entre as praças da QS 07 e da QS 11
+    posicao: [-15.865, -48.0222],
+    aproximado: true,
+  },
+  {
+    id: 106,
+    nome: 'Parque Ecológico do Areal',
+    categoria: 'natureza',
+    regiao: 'Arniqueira',
+    endereco: 'Limite entre Areal e Arniqueira',
+    descricao:
+      'Área verde que a comunidade milita para estruturar e preservar como parque de uso público irrestrito, garantindo o direito à natureza contra o cercamento privado.',
+    posicao: [-15.8602, -48.0213],
+  },
+
   // ===== Equipamentos do Plano Piloto =====
   {
     id: 1,
