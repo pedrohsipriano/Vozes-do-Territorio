@@ -1,0 +1,119 @@
+/* ===== Elementos comuns do painel lateral ===== */
+.painel__titulo {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  color: var(--cor-primaria);
+}
+
+.painel__dica {
+  margin: 0;
+  padding: 12px;
+  background: var(--cor-fundo-suave);
+  border-radius: var(--raio);
+  color: var(--cor-texto-suave);
+}
+
+/* ===== Formulário ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form input,
+.form select,
+.form textarea,
+.lista__filtro {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+.form__coords {
+  color: var(--cor-texto-suave);
+}
+
+.form__acoes {
+  display: flex;
+  gap: 8px;
+}
+
+/* ===== Botões ===== */
+.botao {
+  flex: 1;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--raio);
+  background: var(--cor-primaria);
+  color: #fff;
+  cursor: pointer;
+}
+
+.botao:hover {
+  filter: brightness(1.1);
+}
+
+.botao--secundario {
+  background: var(--cor-fundo-suave);
+  color: var(--cor-texto);
+}
+
+/* ===== Lista de locais ===== */
+.lista {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.lista__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.lista__cor {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.lista__nome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.lista__nome small {
+  color: var(--cor-texto-suave);
+}
+
+.lista__nome:hover {
+  color: var(--cor-primaria);
+}
+
+.lista__remover {
+  font-size: 1.2rem;
+  background: none;
+  border: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.lista__remover:hover {
+  color: var(--cor-teatro);
+}

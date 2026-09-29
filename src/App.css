@@ -1,0 +1,65 @@
+/* ===== Layout geral da página ===== */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Cabeçalho */
+.cabecalho {
+  padding: 16px 24px;
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.cabecalho p {
+  margin: 4px 0 0;
+  opacity: 0.9;
+}
+
+/* Área principal: painel à esquerda, mapa à direita */
+.conteudo {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  padding: 16px 24px;
+  min-height: 0;
+}
+
+.painel {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.conteudo__mapa {
+  flex: 1;
+}
+
+/* Celular: painel embaixo do mapa */
+@media (max-width: 768px) {
+  .app {
+    height: auto;
+  }
+
+  .conteudo {
+    flex-direction: column-reverse;
+    padding: 16px;
+  }
+
+  .painel {
+    width: 100%;
+  }
+
+  .conteudo__mapa {
+    height: 60vh;
+  }
+}

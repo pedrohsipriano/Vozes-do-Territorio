@@ -1,0 +1,31 @@
+/* ===== Paleta e variáveis globais do projeto ===== */
+:root {
+  --cor-primaria: #2e7d5b;
+  --cor-texto: #1f2933;
+  --cor-texto-suave: #616e7c;
+  --cor-fundo: #ffffff;
+  --cor-fundo-suave: #eef2f0;
+  --cor-borda: #d9e2dc;
+  --raio: 8px;
+
+  /* Cores das categorias de locais */
+  --cor-teatro: #d64545;
+  --cor-museu: #7b4fbf;
+  --cor-centro-cultural: #2e7d5b;
+  --cor-musica: #e08a1e;
+  --cor-artesanato: #1f7ab8;
+  --cor-outro: #7a7a7a;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--cor-texto);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+}
