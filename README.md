@@ -141,3 +141,22 @@ src/
 ├── App.jsx / App.css              # Layout da página, abas e filtros
 └── index.css                      # Paleta de cores e estilos globais
 ```
+
+## Arquitetura (para quem vai mexer no código)
+
+- **Sem roteador nem biblioteca de estado global.** Todo o estado da tela fica em `App.jsx`: aba ativa, filtros (categoria e período), ponto temporário clicado no mapa (`novaPosicao`) e foco do mapa (`focoPosicao`). O filtro de categoria vale ao mesmo tempo para o mapa, a lista de locais e a agenda. O clique no mapa só fica ativo na aba "Locais" ou ao divulgar um evento no modo "endereço" (`cliqueMapaAtivo`).
+- **Locais e eventos são guardados em lugares diferentes:**
+  - **Locais** nunca vão para o Supabase. `useLocais` junta `LOCAIS_INICIAIS` (do código) com o `localStorage`: ao carregar, os locais iniciais já salvos são **sobrescritos** pelos dados do código, os novos são acrescentados e os removidos ficam registrados em `vozes-do-territorio:removidos`. Por isso os `id` de `LOCAIS_INICIAIS` **nunca podem ser reaproveitados**.
+  - **Eventos** passam sempre por `services/eventosService.js`, que escolhe o Supabase ou o `localStorage` (modo de teste) conforme `supabase.js` tenha cliente (`null` quando o `.env.local` não existe). O serviço converte o formato do banco (`snake_case`, `lat`/`lng`) para o do app (`camelCase`, `posicao: [lat, lng]`) com `doBanco`/`paraBanco`. Um campo novo exige mudar `schema.sql`, `doBanco` e `paraBanco`.
+- **Tempo real:** `useEventos` assina os `INSERT` da tabela `eventos`. O evento que a própria pessoa cadastra chega duas vezes (resposta do insert + tempo real), por isso `incluir` ignora `id` repetido. Um relógio força nova renderização a cada minuto para atualizar o selo "Ao vivo".
+- **Datas e horas são texto** (`AAAA-MM-DD` e `HH:MM`, no fuso do navegador) e são comparadas diretamente com `<`/`>`; veja `utils/datas.js`.
+- **Limites do DF** aparecem em dois lugares que precisam continuar iguais: os `check` de `lat`/`lng` em `supabase/schema.sql` e `LIMITES_DF` em `services/geocodificacao.js`.
+- **`schema.sql` é idempotente** (`if not exists`, `drop policy if exists`): mudanças no banco entram nele de forma que possa ser rodado de novo sem apagar dados. O RLS só permite `select` e `insert` (evento gratuito, de hoje em diante).
+- **Nominatim:** a busca só acontece ao clicar em "Buscar" (política de no máximo 1 requisição por segundo); não transforme em busca a cada tecla.
+- **Nova categoria:** adicione em `CATEGORIAS` (`src/data/locais.js`), crie a cor `--cor-<id>` em `src/index.css` e a classe `.marcador--<id>` em `src/components/Mapa.css`. O `id` vira classe CSS dos marcadores e das bolinhas das listas.
+
+### Convenções
+
+- Código, nomes de variáveis, componentes e comentários em **português do Brasil**.
+- CSS só em arquivos `.css` (sem estilo inline), com classes no padrão `bloco__elemento--modificador`. Cores sempre pelas variáveis de `src/index.css`.
+- O projeto não tem testes automatizados. Para validar uma mudança, rode `npm run lint` e `npm run build`.
