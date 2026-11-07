@@ -42,5 +42,61 @@ create policy "Qualquer pessoa pode divulgar eventos gratuitos"
   to anon, authenticated
   with check (gratuito and data >= current_date);
 
--- Tempo real: avisa os navegadores abertos quando um evento novo é cadastrado
-alter publication supabase_realtime add table public.eventos;
+-- Permissões básicas da API (o RLS acima é quem decide o que cada um pode fazer)
+grant select, insert on public.eventos to anon, authenticated;
+
+-- =============================================================
+-- Locais culturais cadastrados pela comunidade
+-- (os locais iniciais ficam no código, em src/data/locais.js)
+-- =============================================================
+create table if not exists public.locais (
+  id          bigint generated always as identity primary key,
+  nome        text not null check (char_length(nome) between 3 and 120),
+  categoria   text not null,
+  regiao      text check (char_length(regiao) <= 80),
+  endereco    text check (char_length(endereco) <= 200),
+  descricao   text check (char_length(descricao) <= 1000),
+  -- Coordenadas restritas à região do DF
+  lat         double precision not null check (lat between -16.1 and -15.4),
+  lng         double precision not null check (lng between -48.3 and -47.3),
+  criado_em   timestamptz not null default now()
+);
+
+-- Segurança (RLS): qualquer pessoa pode LER e CADASTRAR,
+-- mas ninguém pode editar ou apagar pelo site (só pelo painel do Supabase)
+alter table public.locais enable row level security;
+
+drop policy if exists "Qualquer pessoa pode ver locais" on public.locais;
+create policy "Qualquer pessoa pode ver locais"
+  on public.locais for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Qualquer pessoa pode cadastrar locais" on public.locais;
+create policy "Qualquer pessoa pode cadastrar locais"
+  on public.locais for insert
+  to anon, authenticated
+  with check (true);
+
+grant select, insert on public.locais to anon, authenticated;
+
+-- =============================================================
+-- Tempo real: avisa os navegadores abertos quando um evento ou local novo é cadastrado.
+-- O "if not exists" permite rodar o script de novo sem erro.
+-- =============================================================
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'eventos'
+  ) then
+    alter publication supabase_realtime add table public.eventos;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'locais'
+  ) then
+    alter publication supabase_realtime add table public.locais;
+  end if;
+end $$;

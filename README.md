@@ -32,8 +32,8 @@ O objetivo é construir, de forma colaborativa, um retrato vivo da diversidade c
 - Mapa do DF com locais culturais marcados por cor de categoria (Hip Hop/Batalhas de Rima, Espaços Comunitários/Saberes Populares, CEUs das Artes/Praças dos Direitos, Esporte/Espaço Público, Educação e Extensão Cidadã (Escolas Parque e Centros Olímpicos e Paralímpicos), Natureza e Meio Ambiente, Centro Cultural, Teatro, Museu, Música, Artesanato/Feira, Outro).
 - 106 locais pré-cadastrados em diversas regiões (Ceilândia, Sol Nascente/Pôr do Sol, Taguatinga, Águas Claras, Arniqueira, Vicente Pires, Samambaia, Riacho Fundo I, Brazlândia, Recanto das Emas, Planaltina, Sobradinho, Paranoá, Itapoã, Varjão, São Sebastião, Jardins Mangueiral, Jardim Botânico, Park Way, SCIA/Estrutural, Guará, Candangolândia, Núcleo Bandeirante, Gama, Santa Maria, Plano Piloto), com endereço e descrição.
 - Coordenadas conferidas no OpenStreetMap; os locais que não puderam ser confirmados exibem o aviso "⚠️ Localização aproximada" e podem ser ajustados em `src/data/locais.js`.
-- Cadastro de novo local ao clicar no mapa, na aba "Locais" (nome, categoria, região administrativa, endereço e descrição). Os locais cadastrados ficam salvos no navegador (`localStorage`).
-- Remoção de locais.
+- Cadastro de novo local ao clicar no mapa, na aba "Locais" (nome, categoria, região administrativa, endereço e descrição). Com o Supabase configurado, os locais cadastrados são compartilhados entre todos e aparecem **em tempo real**; sem ele, ficam salvos só no navegador (modo de teste).
+- Ocultar locais da sua lista (vale só no seu navegador; apagar de verdade é feito no painel do Supabase).
 
 ### Geral
 
@@ -78,13 +78,13 @@ cd Vozes-do-Territorio
 npm install
 ```
 
-### 4. (Opcional) Configurar o Supabase para compartilhar eventos
+### 4. (Opcional) Configurar o Supabase para compartilhar eventos e locais
 
 Sem este passo o site funciona normalmente, mas em **modo de teste**: os eventos ficam salvos só no seu navegador.
 
 1. Crie uma conta gratuita em [supabase.com](https://supabase.com) e clique em **New project**.
-2. No projeto, abra **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**. Isso cria a tabela de eventos, as regras de segurança e o tempo real. (Se o `schema.sql` for atualizado no futuro, é só rodar de novo: ele não apaga dados.)
-3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
+2. No projeto, abra **SQL Editor → New query**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**. Isso cria as tabelas de eventos e de locais, as regras de segurança e o tempo real. (Se o `schema.sql` for atualizado no futuro, é só rodar de novo: ele não apaga dados.)
+3. Em **Project Settings → API**, copie a **Project URL** e a chave pública (**anon public**, ou **publishable** nos painéis mais novos). Nunca use a chave **service_role**/**secret** no site.
 4. Na pasta do projeto, copie o arquivo `.env.example` para `.env.local` e cole os valores:
 
    ```bash
@@ -92,9 +92,9 @@ Sem este passo o site funciona normalmente, mas em **modo de teste**: os eventos
    VITE_SUPABASE_ANON_KEY=sua-chave-anon-publica
    ```
 
-5. Reinicie o `npm run dev`. O aviso de "Modo de teste" some da agenda.
+5. Reinicie o `npm run dev`. O aviso de "Modo de teste" some da agenda e da aba de locais.
 
-> O `.env.local` **não** vai para o GitHub (está no `.gitignore`). A chave `anon` é pública por natureza; a proteção dos dados é feita pelas regras de segurança (RLS) do `schema.sql`: qualquer pessoa pode **ler** e **cadastrar** eventos gratuitos com data de hoje em diante, mas ninguém consegue **editar ou apagar** pelo site. A moderação (apagar eventos indevidos) é feita pelo painel do Supabase, em **Table Editor → eventos**.
+> O `.env.local` **não** vai para o GitHub (está no `.gitignore`). A chave `anon` é pública por natureza; a proteção dos dados é feita pelas regras de segurança (RLS) do `schema.sql`: qualquer pessoa pode **ler** e **cadastrar** eventos gratuitos (com data de hoje em diante) e locais no DF, mas ninguém consegue **editar ou apagar** pelo site. A moderação (apagar eventos ou locais indevidos) é feita pelo painel do Supabase, em **Table Editor → eventos** ou **Table Editor → locais**.
 
 ### 5. Iniciar o projeto
 
@@ -105,6 +105,15 @@ npm run dev
 O terminal vai mostrar um endereço, normalmente `http://localhost:5173`. Abra-o no navegador.
 
 Para parar o servidor, pressione `Ctrl + C` no terminal.
+
+### 6. (Opcional) Publicar na internet (Vercel)
+
+1. Envie o código para o GitHub (`git push`).
+2. Entre em [vercel.com/new](https://vercel.com/new) com a conta do GitHub e importe o repositório. A Vercel reconhece o Vite sozinha (build `npm run build`, pasta `dist`).
+3. Antes de publicar, abra **Environment Variables** e cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os mesmos valores do `.env.local`.
+4. Clique em **Deploy**. A cada `git push` na `main` o site é publicado de novo.
+
+> O Vite grava as variáveis `VITE_*` no código durante o build: se mudar alguma na Vercel, faça um **Redeploy**. Sem elas, o site publicado fica em modo de teste.
 
 ### Outros comandos
 
@@ -131,12 +140,13 @@ src/
 │   └── Painel.css                 # Estilos do painel lateral
 ├── data/locais.js                 # Categorias, centro do mapa e locais iniciais
 ├── hooks/
-│   ├── useLocais.js               # Estado dos locais + persistência no localStorage
+│   ├── useLocais.js               # Locais iniciais + cadastrados + ocultos no navegador
 │   └── useEventos.js              # Agenda: carga, tempo real e cadastro de eventos
 ├── services/
 │   ├── supabase.js                # Conexão com o Supabase (se configurado)
 │   ├── geocodificacao.js          # Busca de endereços no DF (Nominatim/OpenStreetMap)
-│   └── eventosService.js          # Leitura/gravação de eventos (Supabase ou localStorage)
+│   ├── eventosService.js          # Leitura/gravação de eventos (Supabase ou localStorage)
+│   └── locaisService.js           # Leitura/gravação de locais (Supabase ou localStorage)
 ├── utils/datas.js                 # Datas, "ao vivo" e filtros de período
 ├── App.jsx / App.css              # Layout da página, abas e filtros
 └── index.css                      # Paleta de cores e estilos globais
@@ -146,12 +156,12 @@ src/
 
 - **Sem roteador nem biblioteca de estado global.** Todo o estado da tela fica em `App.jsx`: aba ativa, filtros (categoria e período), ponto temporário clicado no mapa (`novaPosicao`) e foco do mapa (`focoPosicao`). O filtro de categoria vale ao mesmo tempo para o mapa, a lista de locais e a agenda. O clique no mapa só fica ativo na aba "Locais" ou ao divulgar um evento no modo "endereço" (`cliqueMapaAtivo`).
 - **Locais e eventos são guardados em lugares diferentes:**
-  - **Locais** nunca vão para o Supabase. `useLocais` junta `LOCAIS_INICIAIS` (do código) com o `localStorage`: ao carregar, os locais iniciais já salvos são **sobrescritos** pelos dados do código, os novos são acrescentados e os removidos ficam registrados em `vozes-do-territorio:removidos`. Por isso os `id` de `LOCAIS_INICIAIS` **nunca podem ser reaproveitados**.
-  - **Eventos** passam sempre por `services/eventosService.js`, que escolhe o Supabase ou o `localStorage` (modo de teste) conforme `supabase.js` tenha cliente (`null` quando o `.env.local` não existe). O serviço converte o formato do banco (`snake_case`, `lat`/`lng`) para o do app (`camelCase`, `posicao: [lat, lng]`) com `doBanco`/`paraBanco`. Um campo novo exige mudar `schema.sql`, `doBanco` e `paraBanco`.
-- **Tempo real:** `useEventos` assina os `INSERT` da tabela `eventos`. O evento que a própria pessoa cadastra chega duas vezes (resposta do insert + tempo real), por isso `incluir` ignora `id` repetido. Um relógio força nova renderização a cada minuto para atualizar o selo "Ao vivo".
+  - **Locais iniciais** ficam só no código (`LOCAIS_INICIAIS`) e nunca vão para o banco. `useLocais` junta esses locais com os **cadastrados pela comunidade** e tira os que a pessoa ocultou (`vozes-do-territorio:removidos`, só no navegador). Como a lista de ocultos guarda o `id`, os `id` de `LOCAIS_INICIAIS` **nunca podem ser reaproveitados**. Os locais vindos do banco recebem o prefixo `db-` no `id` para não colidir com eles.
+  - **Eventos e locais cadastrados** passam sempre por `services/eventosService.js` e `services/locaisService.js`, que escolhem o Supabase ou o `localStorage` (modo de teste) conforme `supabase.js` tenha cliente (`null` quando o `.env.local` não existe). Os serviços convertem o formato do banco (`snake_case`, `lat`/`lng`) para o do app (`camelCase`, `posicao: [lat, lng]`) com `doBanco`/`paraBanco`. Um campo novo exige mudar `schema.sql`, `doBanco` e `paraBanco`. Locais cadastrados no modo de teste não são enviados ao banco depois.
+- **Tempo real:** `useEventos` e `useLocais` assinam os `INSERT` das tabelas `eventos` e `locais`. O item que a própria pessoa cadastra chega duas vezes (resposta do insert + tempo real), por isso `incluir` ignora `id` repetido. Um relógio força nova renderização a cada minuto para atualizar o selo "Ao vivo".
 - **Datas e horas são texto** (`AAAA-MM-DD` e `HH:MM`, no fuso do navegador) e são comparadas diretamente com `<`/`>`; veja `utils/datas.js`.
 - **Limites do DF** aparecem em dois lugares que precisam continuar iguais: os `check` de `lat`/`lng` em `supabase/schema.sql` e `LIMITES_DF` em `services/geocodificacao.js`.
-- **`schema.sql` é idempotente** (`if not exists`, `drop policy if exists`): mudanças no banco entram nele de forma que possa ser rodado de novo sem apagar dados. O RLS só permite `select` e `insert` (evento gratuito, de hoje em diante).
+- **`schema.sql` é idempotente** (`if not exists`, `drop policy if exists`): mudanças no banco entram nele de forma que possa ser rodado de novo sem apagar dados. O RLS só permite `select` e `insert` (em `eventos`, só gratuitos e de hoje em diante); ninguém edita nem apaga pelo site.
 - **Nominatim:** a busca só acontece ao clicar em "Buscar" (política de no máximo 1 requisição por segundo); não transforme em busca a cada tecla.
 - **Nova categoria:** adicione em `CATEGORIAS` (`src/data/locais.js`), crie a cor `--cor-<id>` em `src/index.css` e a classe `.marcador--<id>` em `src/components/Mapa.css`. O `id` vira classe CSS dos marcadores e das bolinhas das listas.
 

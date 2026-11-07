@@ -1,66 +1,68 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { LOCAIS_INICIAIS } from '../data/locais'
+import { listarLocais, criarLocal, ouvirNovosLocais } from '../services/locaisService'
 
-// Chaves usadas para salvar os dados no navegador
-const CHAVE_STORAGE = 'vozes-do-territorio:locais'
+// Ids dos locais que a pessoa ocultou neste navegador
 const CHAVE_REMOVIDOS = 'vozes-do-territorio:removidos'
 
-// Lê um JSON do localStorage com segurança (retorna "padrao" em caso de erro)
-function lerStorage(chave, padrao) {
+// Lê a lista de ocultos com segurança (lista vazia em caso de erro)
+function lerRemovidos() {
   try {
-    const salvo = localStorage.getItem(chave)
-    return salvo ? JSON.parse(salvo) : padrao
+    return JSON.parse(localStorage.getItem(CHAVE_REMOVIDOS)) ?? []
   } catch {
-    return padrao
+    return []
   }
 }
 
-// Grava um JSON no localStorage ignorando falhas (ex.: modo privado)
-function gravarStorage(chave, valor) {
+// Grava a lista de ocultos ignorando falhas (ex.: modo privado)
+function gravarRemovidos(ids) {
   try {
-    localStorage.setItem(chave, JSON.stringify(valor))
+    localStorage.setItem(CHAVE_REMOVIDOS, JSON.stringify(ids))
   } catch {
-    // Sem armazenamento disponível: o mapa funciona só durante a sessão
+    // Sem armazenamento disponível: vale só durante a sessão
   }
 }
 
-// Carrega os locais salvos e acrescenta os locais iniciais novos
-// (que ainda não estão salvos e que o usuário não removeu)
-function carregarLocais() {
-  const salvos = lerStorage(CHAVE_STORAGE, null)
-  if (!salvos) return LOCAIS_INICIAIS
-
-  const removidos = lerStorage(CHAVE_REMOVIDOS, [])
-  const idsSalvos = new Set(salvos.map((l) => l.id))
-
-  // Locais iniciais salvos são atualizados com os dados mais recentes do código
-  const atualizados = salvos.map((l) => LOCAIS_INICIAIS.find((i) => i.id === l.id) ?? l)
-  const novos = LOCAIS_INICIAIS.filter((l) => !idsSalvos.has(l.id) && !removidos.includes(l.id))
-
-  return [...atualizados, ...novos]
-}
-
-// Hook que centraliza a lista de locais e as ações sobre ela
+// Hook que junta os locais iniciais (código) com os cadastrados pela comunidade
+// (Supabase ou, no modo de teste, o navegador) e mantém a lista atualizada
 export function useLocais() {
-  const [locais, setLocais] = useState(carregarLocais)
+  const [cadastrados, setCadastrados] = useState([])
+  const [removidos, setRemovidos] = useState(lerRemovidos)
+  const [erro, setErro] = useState(null)
 
-  // Sempre que a lista mudar, persiste no localStorage
+  // Inclui um local na lista sem duplicar
+  // (o local que eu mesmo cadastro também chega pelo tempo real)
+  const incluir = useCallback((local) => {
+    setCadastrados((atual) => (atual.some((l) => l.id === local.id) ? atual : [...atual, local]))
+  }, [])
+
+  // Carga inicial + escuta de novos locais em tempo real
   useEffect(() => {
-    gravarStorage(CHAVE_STORAGE, locais)
-  }, [locais])
+    listarLocais()
+      .then(setCadastrados)
+      .catch(() => setErro('Não foi possível carregar os locais cadastrados pela comunidade.'))
 
-  // Adiciona um novo local gerando um id único
-  const adicionarLocal = (local) => {
-    setLocais((atual) => [...atual, { ...local, id: Date.now() }])
+    return ouvirNovosLocais(incluir)
+  }, [incluir])
+
+  // Sempre que a lista de ocultos mudar, persiste no localStorage
+  useEffect(() => {
+    gravarRemovidos(removidos)
+  }, [removidos])
+
+  // Lista final: iniciais + cadastrados, sem os ocultos neste navegador
+  const locais = [...LOCAIS_INICIAIS, ...cadastrados].filter((l) => !removidos.includes(l.id))
+
+  // Salva (no banco ou no navegador) e já mostra na lista
+  const adicionarLocal = async (local) => {
+    incluir(await criarLocal(local))
   }
 
-  // Remove um local pelo id e registra a remoção
-  // (para que um local inicial removido não volte a aparecer)
+  // Oculta um local só neste navegador. Ninguém apaga locais pelo site:
+  // a moderação é feita no painel do Supabase (Table Editor → locais)
   const removerLocal = (id) => {
-    setLocais((atual) => atual.filter((l) => l.id !== id))
-    const removidos = lerStorage(CHAVE_REMOVIDOS, [])
-    gravarStorage(CHAVE_REMOVIDOS, [...removidos, id])
+    setRemovidos((atual) => [...atual, id])
   }
 
-  return { locais, adicionarLocal, removerLocal }
+  return { locais, erro, adicionarLocal, removerLocal }
 }

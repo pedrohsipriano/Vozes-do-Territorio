@@ -18,7 +18,7 @@ const ABAS = [
 
 // Página principal: cabeçalho + painel lateral (abas) + mapa
 export default function App() {
-  const { locais, adicionarLocal, removerLocal } = useLocais()
+  const { locais, erro: erroLocais, adicionarLocal, removerLocal } = useLocais()
   const { eventos, carregando, erro, adicionarEvento } = useEventos()
 
   // Aba ativa do painel e se o formulário de evento está aberto
@@ -44,9 +44,10 @@ export default function App() {
   // Cria uma cópia da posição para o mapa voar mesmo clicando duas vezes no mesmo item
   const focar = (posicao) => setFocoPosicao([...posicao])
 
-  // Salva o local e limpa o ponto temporário
-  const salvarLocal = (local) => {
-    adicionarLocal(local)
+  // Salva o local (banco ou navegador) e limpa o ponto temporário.
+  // Se falhar, o erro sobe para o formulário, que continua aberto
+  const salvarLocal = async (local) => {
+    await adicionarLocal(local)
     setNovaPosicao(null)
   }
 
@@ -129,7 +130,12 @@ export default function App() {
           {aba === 'locais' && (
             <>
               <FormLocal posicao={novaPosicao} onSalvar={salvarLocal} onCancelar={() => setNovaPosicao(null)} />
-              <ListaLocais locais={locaisVisiveis} onSelecionar={focar} onRemover={removerLocal} />
+              <ListaLocais
+                locais={locaisVisiveis}
+                erro={erroLocais}
+                onSelecionar={focar}
+                onRemover={removerLocal}
+              />
             </>
           )}
         </aside>

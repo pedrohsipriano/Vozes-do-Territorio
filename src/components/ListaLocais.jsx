@@ -1,10 +1,21 @@
+import { modoOnline } from '../services/locaisService'
 import './Painel.css'
 
 // Lista de locais (já filtrados pela categoria escolhida no App)
-export default function ListaLocais({ locais, onSelecionar, onRemover }) {
+export default function ListaLocais({ locais, erro, onSelecionar, onRemover }) {
   return (
     <section>
       <h2 className="painel__titulo">Locais ({locais.length})</h2>
+
+      {/* Aviso enquanto o banco compartilhado não estiver configurado */}
+      {!modoOnline && (
+        <p className="aviso">
+          Modo de teste: os locais cadastrados ficam salvos só neste navegador. Configure o Supabase (veja o README)
+          para compartilhar com todos.
+        </p>
+      )}
+
+      {erro && <p className="aviso aviso--erro">{erro}</p>}
 
       <ul className="lista">
         {locais.map((local) => (
@@ -18,7 +29,8 @@ export default function ListaLocais({ locais, onSelecionar, onRemover }) {
               {local.regiao && <small>{local.regiao}</small>}
             </button>
 
-            <button className="lista__remover" title="Remover" onClick={() => onRemover(local.id)}>
+            {/* Oculta só neste navegador: ninguém apaga locais pelo site */}
+            <button className="lista__remover" title="Ocultar neste navegador" onClick={() => onRemover(local.id)}>
               ×
             </button>
           </li>
